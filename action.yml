@@ -1,12 +1,12 @@
 name: 'git-hero'
-description: 'Grow a cute pixel-art RPG hero from your GitHub history and commit it for your profile README'
+description: 'Grow a cute pixel-art RPG hero card from your GitHub history and commit it for your profile README'
 author: 'Javier Chan'
 branding:
   icon: 'shield'
   color: 'purple'
 inputs:
   github-token:
-    description: 'Token for the GitHub GraphQL API and for pushing the image. Use a PAT to count private contributions.'
+    description: 'Token for the GitHub GraphQL API and for pushing the image. A PAT lets private contributions count.'
     default: ${{ github.token }}
   user:
     description: 'GitHub login to draw (defaults to the repository owner)'
@@ -20,6 +20,33 @@ inputs:
   commit-message:
     description: 'Commit message for the daily re-run'
     default: 'chore: level up the hero ⚔️'
+  hair:
+    description: 'fluffy, long, twintails, spiky or bob (empty = picked from your username)'
+    default: ''
+  hair-color:
+    description: 'brown, black, blonde, pink, lavender, mint, ginger or silver'
+    default: ''
+  skin:
+    description: 'porcelain, fair, tan or brown'
+    default: ''
+  eyes:
+    description: 'brown, blue, green, purple or amber'
+    default: ''
+  hair-accessory:
+    description: 'none, ahoge, ribbon, flower or star'
+    default: ''
+  face-accessory:
+    description: 'none, hearts, star or glasses'
+    default: ''
+  shoes:
+    description: 'brown, red, blue, white, black or pink'
+    default: ''
+  pet:
+    description: 'Ears of your pet (unlocked at a 100-day streak): cat, bunny, none or leaf'
+    default: ''
+  pet-color:
+    description: 'snow, peach, mint, butter or lilac'
+    default: ''
 outputs:
   level:
     description: 'The hero level'

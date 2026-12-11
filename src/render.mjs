@@ -1,16 +1,21 @@
-import { BODY, BLINK, HAIR, HAND, WEAPONS, CAPE, CROWN, PLASTER, PET, SPARKLE, CLOUD } from './sprites.mjs';
+import { Canvas, text, textWidth } from './pixel.mjs';
+import { drawHero, HAIR_STYLES, PALETTES, HAIR_ACCESSORIES, FACE_ACCESSORIES, SHOES } from './hero.mjs';
+import { rng, seasonOf, seasonPalette, drawBackdrop, drawCloud, drawIsland, drawProps, drawPet, PET_KINDS } from './scene.mjs';
+import { drawPanel } from './panel.mjs';
 
 const DAY = 864e5;
 
 export const CLASS_OF = {
-  Warrior: ['Java', 'Kotlin', 'C#', 'Go', 'Scala', 'Swift', 'Dart', 'PHP'],
-  Mage: ['Python', 'Jupyter Notebook', 'R', 'Julia', 'Haskell', 'Elixir', 'Ruby', 'MATLAB'],
-  Archer: ['JavaScript', 'TypeScript', 'HTML', 'CSS', 'SCSS', 'Vue', 'Svelte', 'Astro'],
-  Thief: ['C', 'C++', 'Rust', 'Assembly', 'Zig', 'Shell', 'Lua'],
+  Warrior: ['Java', 'Kotlin', 'C#', 'Go', 'Scala', 'Swift', 'Dart', 'PHP', 'Objective-C'],
+  Mage: ['Python', 'Jupyter Notebook', 'R', 'Julia', 'Haskell', 'Elixir', 'Ruby', 'MATLAB', 'OCaml', 'Clojure'],
+  Archer: ['JavaScript', 'TypeScript', 'HTML', 'CSS', 'SCSS', 'Vue', 'Svelte', 'Astro', 'MDX'],
+  Thief: ['C', 'C++', 'Rust', 'Assembly', 'Zig', 'Shell', 'Lua', 'Nix', 'Dockerfile', 'HCL'],
 };
 const classOf = (lang) => Object.keys(CLASS_OF).find((c) => CLASS_OF[c].includes(lang)) ?? 'Warrior';
+export const TIER_NAMES = ['Wooden', 'Iron', 'Golden', 'Epic'];
 
-// stats: { login, createdAt, days: [{ date, count }] (any order), languages: { name: bytes } }
+// stats: { login, createdAt, days: [{ date, count }], languages: { name: bytes },
+//          totals?: { commits, prs, reviews, issues }, stars? }
 export function derive(stats, now = new Date()) {
   const days = [...stats.days].sort((a, b) => (a.date < b.date ? -1 : 1));
   const total = days.reduce((s, d) => s + d.count, 0);
@@ -25,8 +30,7 @@ export function derive(stats, now = new Date()) {
     } else { run = 0; zero++; }
   }
   if (seenActive && zero > 60) gaps++; // gone quiet right now
-  // current streak: today may still be empty
-  let current = 0;
+  let current = 0; // today may still be empty
   for (let i = days.length - 1; i >= 0; i--) {
     if (days[i].count > 0) current++;
     else if (i === days.length - 1) continue;
@@ -37,123 +41,141 @@ export function derive(stats, now = new Date()) {
   const xp = total + Math.floor(years * 100);
   const raw = Math.sqrt(xp / 4);
   const level = Math.max(1, Math.floor(raw));
+  const t = stats.totals ?? {};
   return {
     login: stats.login, total, years, longest, current, gaps,
     topLanguage: langs[0]?.[0] ?? null,
     cls: classOf(langs[0]?.[0]),
-    level, progress: level === 1 && raw < 1 ? raw : raw - level,
+    level, progress: raw < 1 ? raw : raw - level,
     tier: level < 10 ? 0 : level < 25 ? 1 : level < 50 ? 2 : 3,
+    // private contributions can't be split by type, so STR is everything that isn't a PR, review or issue
+    str: Math.max(0, total - (t.prs ?? 0) - (t.reviews ?? 0) - (t.issues ?? 0)), dex: t.prs ?? 0, int: t.reviews ?? 0, luk: stats.stars ?? 0,
   };
 }
 
-// FNV-1a: the username is the seed, so every hero is unique but stable
-const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-const pick = (arr, seed, salt) => arr[(hash(seed + salt)) % arr.length];
+// FNV-1a: the username is the seed, so every hero looks different but never changes look
+export const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const pick = (arr, seed, salt) => arr[hash(seed + ':' + salt) % arr.length];
 
-const HAIR_COLORS = [['#6b4630', '#4e321f'], ['#2f2a3a', '#1d1926'], ['#ffd977', '#e8b84a'], ['#ff9ec7', '#e57aa8'], ['#b9a3ff', '#927ae6'], ['#8ee3c8', '#5cc2a4'], ['#ff9f5a', '#e07a35']];
-const SKINS = ['#ffe3cc', '#f9cfae', '#e9b088', '#c98c60'];
-const EYES = ['#5a3a2a', '#3a6fd8', '#3c9a5f', '#8a4fd0'];
-const PETS = ['#fff4f8', '#ffc8dc', '#c9f2df', '#fff0b3'];
-const OUTFITS = {
-  Warrior: ['#ef6f62', '#c04a42', '#5b3b3b'],
-  Mage: ['#a68bea', '#7459bf', '#3f3566'],
-  Archer: ['#77c97a', '#4b9a50', '#5a4a36'],
-  Thief: ['#5c6a99', '#3b4570', '#2c2f45'],
+export const PET_COLORS = { snow: '#fff4f8', peach: '#ffc8dc', mint: '#c9f2df', butter: '#fff0b3', lilac: '#d9ccff' };
+
+// What can be chosen (character creation). Every option is also picked from the username when not given.
+export const WARDROBE = {
+  hair: HAIR_STYLES, hairColor: Object.keys(PALETTES.hair), skin: Object.keys(PALETTES.skin), eyes: Object.keys(PALETTES.eyes),
+  hairAcc: HAIR_ACCESSORIES, faceAcc: FACE_ACCESSORIES, shoes: Object.keys(SHOES), petColor: Object.keys(PET_COLORS), petKind: PET_KINDS,
 };
-const TIERS = [['#c8935a', '#9c6a3c'], ['#e6edf5', '#a9b4c2'], ['#ffd54a', '#e0a92a'], ['#ff8be0', '#b56cff']];
-export const TIER_NAMES = ['Wooden', 'Iron', 'Golden', 'Legendary'];
 
-// grid -> <rect>s, merging horizontal runs of the same colour
-function draw(rows, pal, x0, y0) {
-  let out = '';
-  rows.forEach((row, y) => {
-    for (let x = 0; x < row.length;) {
-      const c = row[x];
-      let n = 1;
-      while (row[x + n] === c) n++;
-      if (c !== '.' && c !== ' ' && pal[c]) out += `<rect x="${x0 + x}" y="${y0 + y}" width="${n}" height="1" fill="${pal[c]}"/>`;
-      x += n;
-    }
-  });
-  return out;
+// choices: { hair: 'long', hairColor: 'pink', ... } (names from WARDROBE); anything unset comes from the seed
+export function lookOf(login, choices = {}) {
+  const seed = login.toLowerCase();
+  const name = {};
+  for (const [k, options] of Object.entries(WARDROBE)) {
+    const want = choices[k];
+    if (want && !options.includes(want)) throw new Error(`unknown ${k} "${want}"; pick one of: ${options.join(', ')}`);
+    name[k] = want || pick(options, seed, k);
+  }
+  return {
+    ...name,
+    hairColor: PALETTES.hair[name.hairColor], skin: PALETTES.skin[name.skin], eyes: PALETTES.eyes[name.eyes],
+    shoes: SHOES[name.shoes], petColor: PET_COLORS[name.petColor], names: name,
+  };
 }
 
+// frame sequences, one step = STEP seconds
+const STEP = 0.45;
+const HERO_SEQ = [0, 1, 0, 1, 0, 1, 2, 1];
+const PET_SEQ = [0, 1, 0, 0, 1, 0, 2, 0];
+function frames(name, seq, svgs, x, y) {
+  let css = '', out = '';
+  svgs.forEach((s, f) => {
+    if (!seq.includes(f)) return;
+    css += `@keyframes ${name}${f}{${seq.map((v, i) => `${(i * 100) / seq.length}%{opacity:${v === f ? 1 : 0}}`).join('')}}\n`;
+    css += `.${name}${f}{animation:${name}${f} ${seq.length * STEP}s step-end infinite}\n`;
+    out += `<g class="${name}${f}" transform="translate(${x} ${y})">${s}</g>`;
+  });
+  return { css, out };
+}
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function render(stats, now = new Date()) {
+export const W = 200, H = 124;
+
+export function render(stats, now = new Date(), choices = {}) {
   const d = derive(stats, now);
-  const seed = d.login.toLowerCase();
-  const [H, h] = pick(HAIR_COLORS, seed, 'hair');
-  const [O, o, P] = OUTFITS[d.cls];
-  const [G, g] = TIERS[d.tier];
-  const pal = {
-    K: '#3d2b3a', W: '#ffffff', Y: '#ffcf40', R: '#ff9aa8', M: '#c2575c',
-    S: pick(SKINS, seed, 'skin'), E: pick(EYES, seed, 'eyes'), H, h, O, o, P, B: '#7a4a2e',
-    G, g, C: o, s: '#f4f0e6', p: '#fff1d6', q: '#e8c79a',
-  };
+  const look = lookOf(d.login, choices);
+  const rand = rng(hash(d.login.toLowerCase()));
+  const season = seasonOf(now);
+  const S = seasonPalette(season);
+  // the world is drawn at 2x behind a 1x UI, so the hero is the star of the card
+  const WW = W / 2, WH = H / 2, cx = 28, top = 50;
 
-  const x0 = 38, y0 = 24; // hero top-left; feet land on the island at y=48
-  const w = WEAPONS[d.cls];
-  let hero = '';
-  if (d.longest >= 30) hero += draw(CAPE, pal, x0, y0 + 16);
-  hero += draw(BODY, pal, x0, y0);
-  hero += `<g class="blink">${draw(BLINK, pal, x0, y0)}</g>`;
-  hero += draw(pick(HAIR, seed, 'style'), pal, x0, y0 - 1);
-  if (d.gaps > 0) hero += draw(PLASTER, pal, x0 + 13, y0 + 12);
-  if (d.longest >= 365) hero += draw(CROWN, pal, x0 + 6, y0 - 5);
-  hero += draw(w.rows, pal, x0 + HAND.x - w.at.x, y0 + HAND.y - w.at.y);
+  // static world
+  const bg = drawBackdrop(WW, WH, season, rand);
+  const island = drawIsland(WW, WH, cx, top, 23, season, rand, 12);
+  drawProps(island, cx, top, season, rand);
 
-  const petPal = { ...pal, P: pick(PETS, seed, 'pet'), E: '#3d2b3a' };
-  const pet = d.longest >= 100 ? `<g class="pet">${draw(PET, petPal, 62, 42)}</g>` : '';
+  // clouds drift behind the island
+  const clouds = [[4, 60, 0, 1], [14, 85, 30, 2], [1, 110, 70, 2]].map(([y, dur, delay, scale]) =>
+    `<g style="animation:drift ${dur}s linear -${delay}s infinite"><g transform="translate(0 ${y})">${drawCloud(scale).svg()}</g></g>`).join('');
 
+  // weather
+  const particles = [];
+  for (let i = 0; i < 18; i++) {
+    const x = Math.floor(rand() * (WW + 20)), dur = 7 + rand() * 6, delay = rand() * 13;
+    const [c1, c2] = S.particle;
+    if (season === 'summer') { // fireflies twinkle instead of falling
+      const y = 20 + Math.floor(rand() * 30);
+      particles.push(`<rect class="tw" style="animation-delay:-${delay.toFixed(2)}s" x="${x % 58}" y="${y}" width="1" height="1" fill="${c1}"/>`);
+      continue;
+    }
+    const shape = season === 'winter'
+      ? (i % 3 ? `<rect x="${x}" y="0" width="1" height="1" fill="${c1}"/>` : `<rect x="${x - 1}" y="1" width="3" height="1" fill="${c1}"/><rect x="${x}" y="0" width="1" height="3" fill="${c1}"/>`)
+      : `<rect x="${x}" y="0" width="2" height="1" fill="${c1}"/><rect x="${x + 1}" y="1" width="1" height="1" fill="${c2}"/>`;
+    particles.push(`<g style="animation:fall ${dur.toFixed(1)}s linear -${delay.toFixed(1)}s infinite">${shape}</g>`);
+  }
+
+  // hero + pet
+  const opts = { ...look, cls: d.cls, tier: d.tier, cape: d.longest >= 30, crown: d.longest >= 365, plaster: d.gaps > 0 };
+  const heroFrames = [0, 1, 2].map((f) => drawHero(opts, f));
+  const { feet } = heroFrames[0];
+  const hero = frames('h', HERO_SEQ, heroFrames.map((h) => h.canvas.svg()), cx - 4 - feet.x, top - feet.y);
+  const pet = d.longest >= 100
+    ? frames('p', PET_SEQ, [0, 1, 2].map((f) => drawPet(look.petColor, look.petKind, f).svg()), cx + 9, top - 14)
+    : { css: '', out: '' };
+
+  // sparkles around a hero with a 7+ day best streak
   const sparkles = d.longest >= 7
-    ? [[29, 27], [66, 24], [33, 41], [71, 35]].map(([x, y], i) =>
-        `<g class="tw" style="animation-delay:${i * 0.35}s">${draw(SPARKLE, { W: d.tier === 3 ? '#ffd6f5' : '#fff6b0' }, x, y)}</g>`).join('')
+    ? [[cx - 24, top - 34], [cx + 14, top - 42], [cx - 20, top - 16], [cx + 20, top - 26]].map(([x, y], i) =>
+        `<g class="tw" style="animation-delay:-${(i * 0.4).toFixed(1)}s"><rect x="${x}" y="${y + 1}" width="3" height="1" fill="#fff7c2"/><rect x="${x + 1}" y="${y}" width="1" height="3" fill="#fff7c2"/></g>`).join('')
     : '';
 
-  // floating island
-  let island = '';
-  for (let i = 0; i < 8; i++) {
-    const inset = i < 2 ? 0 : (i - 1) * 3;
-    const fill = i === 0 ? '#a6eb7c' : i === 1 ? '#72cf55' : i < 6 ? '#c98d5c' : '#a06a42';
-    island += `<rect x="${20 + inset}" y="${48 + i}" width="${56 - inset * 2}" height="1" fill="${fill}"/>`;
-  }
-  island += [[24, '#ff9ec7'], [31, '#fff6b0'], [58, '#ffffff'], [72, '#ff9ec7']]
-    .map(([x, c]) => `<rect x="${x}" y="47" width="1" height="1" fill="${c}"/>`).join('');
+  // name tag under the feet
+  const tag = new Canvas(W, H);
+  const tw = textWidth(d.login.slice(0, 20)) + 6, tx = cx * 2 - 2 - Math.round(tw / 2), ty = top * 2 + 3;
+  tag.rect(tx + 1, ty, tw - 2, 9, '#3b2433').rect(tx, ty + 1, tw, 7, '#3b2433');
+  text(tag, d.login.slice(0, 20), tx + 3, ty + 2, '#ffffff');
 
-  const clouds = [0, 1].map((i) => `<g class="cloud" style="animation-delay:-${i * 21}s">${draw(CLOUD, { W: '#ffffff', c: '#dcefff' }, 0, 6 + i * 10)}</g>`).join('');
+  const panel = drawPanel(W, H, 118, 4, 78, 116, d, look);
+  const title = `${d.login}: Lv.${d.level} ${TIER_NAMES[d.tier]} ${d.cls}, ${d.longest}-day best streak`;
 
-  const barW = 25, fill = Math.max(1, Math.round(barW * d.progress));
-  const title = `${d.login}: Lv.${d.level} ${TIER_NAMES[d.tier]} ${d.cls}`;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 15 72 65" width="432" height="390" shape-rendering="crispEdges" role="img" aria-label="${esc(title)}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 4}" height="${H * 4}" shape-rendering="crispEdges" role="img" aria-label="${esc(title)}">
 <title>${esc(title)}</title>
 <style>
-.hero{animation:bob 1s steps(1) infinite}
-@keyframes bob{50%{transform:translateY(1px)}}
-.blink{opacity:0;animation:blink 4s steps(1) infinite}
-@keyframes blink{0%{opacity:0}92%{opacity:1}96%{opacity:0}}
-.pet{animation:hop .8s steps(1) infinite .2s}
-@keyframes hop{50%{transform:translateY(-2px)}}
-.cloud{animation:drift 42s linear infinite}
-@keyframes drift{from{transform:translateX(100px)}to{transform:translateX(-20px)}}
-.tw{animation:tw 1.4s steps(1) infinite}
-@keyframes tw{50%{opacity:0}}
-text{font:bold 4px monospace}
-</style>
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#fff3d6"/></linearGradient></defs>
-<rect width="96" height="80" fill="url(#sky)"/>
+@keyframes drift{from{transform:translateX(${WW + 10}px)}to{transform:translateX(-40px)}}
+@keyframes fall{from{transform:translate(0,-4px)}to{transform:translate(-14px,${WH + 4}px)}}
+@keyframes tw{0%{opacity:1}50%{opacity:0}}
+.tw{animation:tw 1.6s step-end infinite}
+${hero.css}${pet.css}</style>
+<g transform="scale(2)">
+<g>${bg.svg()}</g>
 ${clouds}
-${island}
+<g>${island.svg()}</g>
 ${sparkles}
-<g class="hero">${hero}</g>
-${pet}
-<rect x="18" y="58" width="60" height="7" rx="1.5" fill="#3d2b3a" opacity=".85"/>
-<text x="48" y="62.9" text-anchor="middle" fill="#ffffff">${esc(d.login)}</text>
-<text x="18" y="72" fill="#3d2b3a">Lv.${d.level} ${d.cls}</text>
-<rect x="${78 - barW}" y="69" width="${barW}" height="3" fill="#3d2b3a"/>
-<rect x="${78 - barW}" y="69" width="${fill}" height="3" fill="#ffd54a"/>
-<text x="48" y="78" text-anchor="middle" fill="#7a6a78" style="font-size:3px">${TIER_NAMES[d.tier]} gear · ${d.longest}-day best streak</text>
+${hero.out}
+${pet.out}
+${particles.join('')}
+</g>
+<g>${tag.svg()}</g>
+<g>${panel.svg()}</g>
 </svg>
 `;
 }
