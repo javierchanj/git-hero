@@ -1,7 +1,8 @@
 // What the hero can wear. Art: Liberated Pixel Cup (LPC) sprites, see assets/lpc/CREDITS.md.
 // Only the front-facing rows of four animations are kept (scripts/fetch-lpc.mjs).
 
-export const SOURCE_ROWS = [2, 6, 10, 14, 18]; // spellcast, thrust, walk, slash, shoot, all facing the viewer
+export const SOURCE_ROWS = [3, 7, 11, 15, 19]; // spellcast, thrust, walk, slash, shoot, all facing right (side view)
+export const CUSTOM_ROW = 3; // custom sheets have one row per direction: n, w, s, e
 export const ANIMS = {
   spellcast: { row: 0, frames: 7 },
   thrust: { row: 1, frames: 8 },
@@ -9,7 +10,7 @@ export const ANIMS = {
   slash: { row: 3, frames: 6 },
   shoot: { row: 4, frames: 13 },
 };
-// big weapon swings live in their own larger sheets (frame size 128 or 192), one row per direction
+// big weapon swings live in their own larger sheets (frame size 128 or 192)
 export const CUSTOM = { slash_128: { anim: 'slash', size: 128 }, thrust_oversize: { anim: 'thrust', size: 192 } };
 // idle pose, then the class move
 export const MOVES = {

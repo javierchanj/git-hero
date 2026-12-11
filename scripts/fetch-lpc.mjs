@@ -1,9 +1,9 @@
-// Downloads the LPC sheets git-hero uses, keeps only the front-facing rows, and writes
+// Downloads the LPC sheets git-hero uses, keeps only the facing-right rows, and writes
 // assets/lpc/manifest.json + CREDITS.md. Run once by maintainers: `node scripts/fetch-lpc.mjs`
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { decodePng, encodePng } from '../src/png.mjs';
-import { everything, SOURCE_ROWS, CUSTOM } from '../src/catalog.mjs';
+import { everything, SOURCE_ROWS, CUSTOM, CUSTOM_ROW } from '../src/catalog.mjs';
 
 const REPO = 'https://raw.githubusercontent.com/sanderfrenken/Universal-LPC-Spritesheet-Character-Generator/master';
 const OUT = new URL('../assets/lpc/', import.meta.url).pathname;
@@ -23,8 +23,8 @@ for (const [def, variants] of everything()) {
     for (const [p, custom] of paths) {
       try {
         const src = decodePng(await get(`${REPO}/spritesheets/${p}${file}`));
-        // normal sheets: keep the facing-the-viewer row of each animation; custom sheets: just their south row
-        const size = custom ? CUSTOM[custom].size : 64, rows = custom ? [2] : SOURCE_ROWS;
+        // normal sheets: keep the facing-right row of each animation; custom sheets: just their facing-right row
+        const size = custom ? CUSTOM[custom].size : 64, rows = custom ? [CUSTOM_ROW] : SOURCE_ROWS;
         const out = { width: src.width, height: size * rows.length, data: new Uint8Array(src.width * size * rows.length * 4) };
         rows.forEach((row, i) => {
           if ((row + 1) * size > src.height) return; // sheet without this animation: leave it empty

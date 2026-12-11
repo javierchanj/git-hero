@@ -3,17 +3,18 @@
 **An animated pixel-art RPG hero card for your GitHub profile that levels up with your history.**
 
 <p align="center">
-  <img src="examples/epic-warrior.svg" width="768" alt="A level 82 warrior with a crown and a slime pet in a snowy forest clearing, next to a status window" />
+  <img src="examples/epic-warrior.svg" width="768" alt="A level 82 warrior with a crown and a slime pet fighting a slime on a snowy side-scroller stage" />
 </p>
 
-Your hero stands in a forest clearing, idles, then does their class move every few seconds:
-the Warrior swings a sword, the Mage thrusts a staff, the Archer draws and fires, and the Thief slashes with a dagger.
-The forest follows the calendar: cherry blossom in spring, fireflies in summer, falling leaves in autumn, snow in winter.
-The status window shows your level, EXP, streak and stats, plus the gear you've earned and what's still locked.
+A little side-scroller stage: your hero faces a slime, idles, then attacks every few seconds.
+The Warrior swings a sword, the Mage thrusts a staff, the Archer fires an arrow and the Thief slashes with a dagger,
+and a damage number pops up: your contributions from the last 30 days.
+The stage follows the calendar: blossom petals in spring, fireflies in summer, an orange sky and falling leaves in autumn, snow in winter.
+The HUD bar shows your level, HP (your streak) and EXP; the STAT window shows your stats and the gear you've earned.
 
 <p align="center">
-  <img src="examples/sprout-mage.svg" width="384" alt="A level 6 mage in spring" />
-  <img src="examples/golden-thief.svg" width="384" alt="A level 47 thief with a cape and a bat pet in autumn" />
+  <img src="examples/sprout-mage.svg" width="384" alt="A level 6 mage on a spring stage" />
+  <img src="examples/golden-thief.svg" width="384" alt="A level 47 thief with a cape and a bat pet on an autumn stage" />
 </p>
 
 ## How your hero grows
@@ -25,6 +26,7 @@ The status window shows your level, EXP, streak and stats, plus the gear you've 
 | Top language (by bytes) | **Class**: Warrior (Java, Go, Kotlin, C#…) · Mage (Python, R, Ruby…) · Archer (JS, TS, HTML, CSS…) · Thief (C, C++, Rust, Shell…) |
 | Current / best streak | **HP** bar |
 | Commits · PRs · reviews · stars | **STR · DEX · INT · LUK** |
+| Contributions in the last 30 days | the **damage number** |
 | 7-day best streak | ✨ sparkles |
 | 30-day best streak | a cape |
 | 100-day best streak | a pet: slime, bee or bat |
@@ -79,11 +81,12 @@ Then show it in your README:
 
 ## Art and licences
 
-All the pixel art is from the **[Liberated Pixel Cup](https://lpc.opengameart.org/)** (LPC), made by many artists and shared under
+The character art is from the **[Liberated Pixel Cup](https://lpc.opengameart.org/)** (LPC), made by many artists and shared under
 CC-BY-SA 3.0 / GPL 3.0 (some pieces also OGA-BY or CC0). Characters come via the
 [Universal LPC Spritesheet Character Generator](https://github.com/sanderfrenken/Universal-LPC-Spritesheet-Character-Generator);
-the forest tiles and pets from the [LPC Base Assets](https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles).
-Every artist is credited in [`assets/lpc/CREDITS.md`](assets/lpc/CREDITS.md) and [`assets/lpc-base/CREDITS.TXT`](assets/lpc-base/CREDITS.TXT).
+the slime and pets from the [LPC Base Assets](https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles).
+The stage tiles are Kenney's [Pixel Platformer](https://opengameart.org/content/pixel-platformer-0) (CC0).
+Every artist is credited in [`assets/lpc/CREDITS.md`](assets/lpc/CREDITS.md), [`assets/lpc-base/CREDITS.TXT`](assets/lpc-base/CREDITS.TXT) and [`assets/kenney/License.txt`](assets/kenney/License.txt).
 The hero cards git-hero makes are built from that art, so they carry the same terms; each card names its source in its SVG description.
 
 The code (everything in `src/` and `scripts/`) is MIT licensed.

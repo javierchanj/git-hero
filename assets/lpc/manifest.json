@@ -256,17 +256,19 @@
    "gold"
   ]
  },
- "torso_clothes_robe": {
+ "torso_clothes_longsleeve": {
   "layers": [
    {
     "z": 35,
-    "male": "torso/clothes/robe/female/",
-    "female": "torso/clothes/robe/female/"
+    "male": "torso/clothes/longsleeve/longsleeve/male/",
+    "female": "torso/clothes/longsleeve/longsleeve/female/"
    }
   ],
   "variants": [
    "purple",
-   "white"
+   "white",
+   "forest",
+   "charcoal"
   ]
  },
  "hat_magic_wizard": {
@@ -297,21 +299,6 @@
   ],
   "variants": [
    "simple"
-  ]
- },
- "torso_clothes_longsleeve": {
-  "layers": [
-   {
-    "z": 35,
-    "male": "torso/clothes/longsleeve/longsleeve/male/",
-    "female": "torso/clothes/longsleeve/longsleeve/female/"
-   }
-  ],
-  "variants": [
-   "purple",
-   "white",
-   "forest",
-   "charcoal"
   ]
  },
  "weapon_magic_gnarled": {
