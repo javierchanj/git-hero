@@ -1,4 +1,4 @@
-// A tiny pixel canvas: draw text-grid sprites, auto-outline them, export merged SVG rects.
+// A tiny pixel canvas (one hex colour per pixel) and a 3x5 pixel font, used for the status window.
 
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const toHex = (rgb) => '#' + rgb.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
@@ -6,66 +6,11 @@ export const mix = (a, b, t) => { const A = hex(a), B = hex(b); return toHex(A.m
 export const darken = (c, t) => mix(c, '#2a1b2e', t);
 export const lighten = (c, t) => mix(c, '#ffffff', t);
 
-export const mirror = (half) => half.map((r) => r + [...r].reverse().join(''));
-export const flip = (rows) => rows.map((r) => [...r].reverse().join(''));
-
 export class Canvas {
   constructor(w, h) { this.w = w; this.h = h; this.px = new Array(w * h).fill(null); }
   get(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.px[y * this.w + x] : null; }
   put(x, y, c) { if (c && x >= 0 && y >= 0 && x < this.w && y < this.h) this.px[y * this.w + x] = c; }
   rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.put(x + i, y + j, c); return this; }
-
-  // rows: array of strings, pal: char -> colour. Chars missing from pal are transparent.
-  sprite(rows, pal, x0, y0) {
-    rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) this.put(x0 + x, y0 + y, pal[r[x]]); });
-    return this;
-  }
-
-  // Draw `fn` on its own layer, give that layer a soft coloured outline, then paste it on top.
-  // Outlining each part separately is what draws the lines between hair, face, arms and body.
-  layer(fn, outline = 0.62) {
-    const l = new Canvas(this.w, this.h);
-    fn(l);
-    if (outline) l.outline(outline);
-    return this.paste(l);
-  }
-
-  outline(t) {
-    const src = this.px.slice();
-    const at = (x, y) => (x >= 0 && y >= 0 && x < this.w && y < this.h ? src[y * this.w + x] : null);
-    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
-      if (src[y * this.w + x]) continue;
-      const n = at(x, y + 1) ?? at(x, y - 1) ?? at(x - 1, y) ?? at(x + 1, y);
-      if (n) this.px[y * this.w + x] = darken(n, t);
-    }
-    return this;
-  }
-
-  paste(o, dx = 0, dy = 0) {
-    for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) this.put(x + dx, y + dy, o.px[y * o.w + x]);
-    return this;
-  }
-
-  // greedy rectangles (grow right, then down), one <path> per colour: keeps the SVG small
-  svg(ox = 0, oy = 0) {
-    const done = new Uint8Array(this.w * this.h), paths = new Map();
-    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
-      const i = y * this.w + x, c = this.px[i];
-      if (!c || done[i]) continue;
-      let w = 1;
-      while (x + w < this.w && !done[i + w] && this.px[i + w] === c) w++;
-      let h = 1;
-      grow: while (y + h < this.h) {
-        for (let k = 0; k < w; k++) { const j = (y + h) * this.w + x + k; if (done[j] || this.px[j] !== c) break grow; }
-        h++;
-      }
-      for (let r = 0; r < h; r++) done.fill(1, (y + r) * this.w + x, (y + r) * this.w + x + w);
-      paths.set(c, (paths.get(c) ?? '') + `M${x + ox} ${y + oy}h${w}v${h}h-${w}z`);
-    }
-    let s = '';
-    for (const [c, d] of paths) s += `<path fill="${c}" d="${d}"/>`;
-    return s;
-  }
 }
 
 // 3x5 pixel font (uppercase; lowercase is drawn as uppercase)

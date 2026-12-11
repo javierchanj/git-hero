@@ -14,9 +14,8 @@ if (!login) throw new Error('user is required outside GitHub Actions');
 
 // character creation: anything left empty is picked from the username
 const choices = {
-  hair: input('hair'), hairColor: input('hair-color'), skin: input('skin'), eyes: input('eyes'),
-  hairAcc: input('hair-accessory'), faceAcc: input('face-accessory'), shoes: input('shoes'),
-  petColor: input('pet-color'), petKind: input('pet'),
+  body: input('body'), skin: input('skin'), hair: input('hair'), hairColor: input('hair-color'),
+  eyes: input('eyes'), glasses: input('glasses'), pet: input('pet'),
 };
 
 const stats = await fetchStats(login, token);

@@ -1,0 +1,710 @@
+{
+ "shadow": {
+  "layers": [
+   {
+    "z": 0,
+    "male": "shadow/adult/",
+    "female": "shadow/adult/"
+   }
+  ],
+  "variants": [
+   "shadow"
+  ]
+ },
+ "body": {
+  "layers": [
+   {
+    "z": 10,
+    "male": "body/bodies/male/",
+    "female": "body/bodies/female/"
+   }
+  ],
+  "variants": [
+   "light",
+   "amber",
+   "olive",
+   "bronze",
+   "brown",
+   "black"
+  ]
+ },
+ "heads_human_female": {
+  "layers": [
+   {
+    "z": 100,
+    "male": "head/heads/human/female/",
+    "female": "head/heads/human/female/"
+   }
+  ],
+  "variants": [
+   "light",
+   "amber",
+   "olive",
+   "bronze",
+   "brown",
+   "black"
+  ]
+ },
+ "eyes": {
+  "layers": [
+   {
+    "z": 105,
+    "male": "eyes/human/adult/",
+    "female": "eyes/human/adult/"
+   }
+  ],
+  "variants": [
+   "blue",
+   "brown",
+   "green",
+   "purple",
+   "gray"
+  ]
+ },
+ "hair_bangs": {
+  "layers": [
+   {
+    "z": 120,
+    "male": "hair/bangs/male/",
+    "female": "hair/bangs/female/"
+   }
+  ],
+  "variants": [
+   "blonde",
+   "dark brown",
+   "black",
+   "pink",
+   "violet",
+   "blue",
+   "platinum",
+   "ginger",
+   "rose",
+   "green"
+  ]
+ },
+ "facial_glasses_round": {
+  "layers": [
+   {
+    "z": 115,
+    "male": "facial/glasses/round/adult/",
+    "female": "facial/glasses/round/adult/"
+   }
+  ],
+  "variants": [
+   "base"
+  ]
+ },
+ "legs_pants": {
+  "layers": [
+   {
+    "z": 20,
+    "male": "legs/pants/male/",
+    "female": "legs/pants/thin/"
+   }
+  ],
+  "variants": [
+   "brown",
+   "navy",
+   "charcoal"
+  ]
+ },
+ "feet_boots": {
+  "layers": [
+   {
+    "z": 25,
+    "male": "feet/boots/male/",
+    "female": "feet/boots/female/"
+   }
+  ],
+  "variants": [
+   "brown",
+   "black"
+  ]
+ },
+ "torso_armour_leather": {
+  "layers": [
+   {
+    "z": 60,
+    "male": "torso/armour/leather/male/",
+    "female": "torso/armour/leather/female/"
+   }
+  ],
+  "variants": [
+   "leather",
+   "forest",
+   "black",
+   "maroon"
+  ]
+ },
+ "weapon_sword_arming": {
+  "layers": [
+   {
+    "z": 140,
+    "male": "weapon/sword/arming/universal/fg/",
+    "female": "weapon/sword/arming/universal/fg/"
+   },
+   {
+    "z": 9,
+    "male": "weapon/sword/arming/universal/bg/",
+    "female": "weapon/sword/arming/universal/bg/"
+   },
+   {
+    "z": 8,
+    "male": "weapon/sword/arming/attack_slash/bg/",
+    "female": "weapon/sword/arming/attack_slash/bg/",
+    "custom": "slash_128"
+   },
+   {
+    "z": 150,
+    "male": "weapon/sword/arming/attack_slash/fg/",
+    "female": "weapon/sword/arming/attack_slash/fg/",
+    "custom": "slash_128"
+   }
+  ],
+  "variants": [
+   "iron",
+   "steel",
+   "silver",
+   "gold"
+  ]
+ },
+ "hat_formal_crown": {
+  "layers": [
+   {
+    "z": 130,
+    "male": "hat/formal/crown/adult/",
+    "female": "hat/formal/crown/adult/"
+   }
+  ],
+  "variants": [
+   "crown_gold"
+  ]
+ },
+ "cape_solid": {
+  "layers": [
+   {
+    "z": 85,
+    "male": "cape/solid/female/",
+    "female": "cape/solid/female/"
+   },
+   {
+    "z": 5,
+    "male": "cape/solid_behind/",
+    "female": "cape/solid_behind/"
+   }
+  ],
+  "variants": [
+   "red",
+   "purple",
+   "forest",
+   "charcoal"
+  ]
+ },
+ "heads_human_male": {
+  "layers": [
+   {
+    "z": 100,
+    "male": "head/heads/human/male/",
+    "female": "head/heads/human/male/"
+   }
+  ],
+  "variants": [
+   "light",
+   "amber",
+   "olive",
+   "bronze",
+   "brown",
+   "black"
+  ]
+ },
+ "torso_chainmail": {
+  "layers": [
+   {
+    "z": 50,
+    "male": "torso/chainmail/male/",
+    "female": "torso/chainmail/female/"
+   }
+  ],
+  "variants": [
+   "gray"
+  ]
+ },
+ "shoulders_plate": {
+  "layers": [
+   {
+    "z": 65,
+    "male": "shoulders/plate/male/",
+    "female": "shoulders/plate/female/"
+   }
+  ],
+  "variants": [
+   "iron",
+   "steel",
+   "gold"
+  ]
+ },
+ "torso_armour_plate": {
+  "layers": [
+   {
+    "z": 60,
+    "male": "torso/armour/plate/male/",
+    "female": "torso/armour/plate/female/"
+   }
+  ],
+  "variants": [
+   "steel",
+   "gold"
+  ]
+ },
+ "torso_clothes_robe": {
+  "layers": [
+   {
+    "z": 35,
+    "male": "torso/clothes/robe/female/",
+    "female": "torso/clothes/robe/female/"
+   }
+  ],
+  "variants": [
+   "purple",
+   "white"
+  ]
+ },
+ "hat_magic_wizard": {
+  "layers": [
+   {
+    "z": 130,
+    "male": "hat/magic/wizard/base/adult/",
+    "female": "hat/magic/wizard/base/adult/"
+   }
+  ],
+  "variants": [
+   "purple",
+   "white"
+  ]
+ },
+ "weapon_magic_simple": {
+  "layers": [
+   {
+    "z": 140,
+    "male": "weapon/magic/simple/foreground/",
+    "female": "weapon/magic/simple/foreground/"
+   },
+   {
+    "z": 9,
+    "male": "weapon/magic/simple/background/",
+    "female": "weapon/magic/simple/background/"
+   }
+  ],
+  "variants": [
+   "simple"
+  ]
+ },
+ "torso_clothes_longsleeve": {
+  "layers": [
+   {
+    "z": 35,
+    "male": "torso/clothes/longsleeve/longsleeve/male/",
+    "female": "torso/clothes/longsleeve/longsleeve/female/"
+   }
+  ],
+  "variants": [
+   "purple",
+   "white",
+   "forest",
+   "charcoal"
+  ]
+ },
+ "weapon_magic_gnarled": {
+  "layers": [
+   {
+    "z": 140,
+    "male": "weapon/magic/gnarled/universal/foreground/",
+    "female": "weapon/magic/gnarled/universal/foreground/"
+   },
+   {
+    "z": 9,
+    "male": "weapon/magic/gnarled/universal/background/",
+    "female": "weapon/magic/gnarled/universal/background/"
+   },
+   {
+    "z": 150,
+    "male": "weapon/magic/gnarled/thrust/foreground/",
+    "female": "weapon/magic/gnarled/thrust/foreground/",
+    "custom": "thrust_oversize"
+   },
+   {
+    "z": -1,
+    "male": "weapon/magic/gnarled/thrust/background/",
+    "female": "weapon/magic/gnarled/thrust/background/",
+    "custom": "thrust_oversize"
+   }
+  ],
+  "variants": [
+   "medium"
+  ]
+ },
+ "weapon_magic_crystal": {
+  "layers": [
+   {
+    "z": 140,
+    "male": "weapon/magic/crystal/universal/foreground/",
+    "female": "weapon/magic/crystal/universal/foreground/"
+   },
+   {
+    "z": 9,
+    "male": "weapon/magic/crystal/universal/background/",
+    "female": "weapon/magic/crystal/universal/background/"
+   },
+   {
+    "z": 150,
+    "male": "weapon/magic/crystal/thrust/foreground/",
+    "female": "weapon/magic/crystal/thrust/foreground/",
+    "custom": "thrust_oversize"
+   },
+   {
+    "z": -1,
+    "male": "weapon/magic/crystal/thrust/background/",
+    "female": "weapon/magic/crystal/thrust/background/",
+    "custom": "thrust_oversize"
+   }
+  ],
+  "variants": [
+   "purple"
+  ]
+ },
+ "weapon_magic_diamond": {
+  "layers": [
+   {
+    "z": 140,
+    "male": "weapon/magic/diamond/universal/foreground/",
+    "female": "weapon/magic/diamond/universal/foreground/"
+   },
+   {
+    "z": 9,
+    "male": "weapon/magic/diamond/universal/background/",
+    "female": "weapon/magic/diamond/universal/background/"
+   },
+   {
+    "z": 150,
+    "male": "weapon/magic/diamond/thrust/foreground/",
+    "female": "weapon/magic/diamond/thrust/foreground/",
+    "custom": "thrust_oversize"
+   },
+   {
+    "z": -1,
+    "male": "weapon/magic/diamond/thrust/background/",
+    "female": "weapon/magic/diamond/thrust/background/",
+    "custom": "thrust_oversize"
+   }
+  ],
+  "variants": [
+   "gold"
+  ]
+ },
+ "quiver": {
+  "layers": [
+   {
+    "z": 8,
+    "male": "quiver/",
+    "female": "quiver/"
+   }
+  ],
+  "variants": [
+   "quiver"
+  ]
+ },
+ "hat_cap_feather": {
+  "layers": [
+   {
+    "z": 130,
+    "male": "hat/cloth/feather_cap/adult/",
+    "female": "hat/cloth/feather_cap/adult/"
+   }
+  ],
+  "variants": [
+   "forest"
+  ]
+ },
+ "weapon_ranged_bow_normal": {
+  "layers": [
+   {
+    "z": -1,
+    "male": "weapon/ranged/bow/normal/universal/background/",
+    "female": "weapon/ranged/bow/normal/universal/background/"
+   },
+   {
+    "z": 140,
+    "male": "weapon/ranged/bow/normal/universal/foreground/",
+    "female": "weapon/ranged/bow/normal/universal/foreground/"
+   }
+  ],
+  "variants": [
+   "light"
+  ]
+ },
+ "weapon_ranged_bow_recurve": {
+  "layers": [
+   {
+    "z": -1,
+    "male": "weapon/ranged/bow/recurve/universal/background/",
+    "female": "weapon/ranged/bow/recurve/universal/background/"
+   },
+   {
+    "z": 140,
+    "male": "weapon/ranged/bow/recurve/universal/foreground/",
+    "female": "weapon/ranged/bow/recurve/universal/foreground/"
+   }
+  ],
+  "variants": [
+   "medium"
+  ]
+ },
+ "weapon_ranged_bow_great": {
+  "layers": [
+   {
+    "z": -1,
+    "male": "weapon/ranged/bow/great/universal/background/",
+    "female": "weapon/ranged/bow/great/universal/background/"
+   },
+   {
+    "z": 140,
+    "male": "weapon/ranged/bow/great/universal/foreground/",
+    "female": "weapon/ranged/bow/great/universal/foreground/"
+   }
+  ],
+  "variants": [
+   "steel",
+   "gold"
+  ]
+ },
+ "neck_scarf": {
+  "layers": [
+   {
+    "z": 90,
+    "male": "neck/scarf/",
+    "female": "neck/scarf/"
+   }
+  ],
+  "variants": [
+   "red"
+  ]
+ },
+ "hat_bandana": {
+  "layers": [
+   {
+    "z": 120,
+    "male": "hat/cloth/bandana/adult/",
+    "female": "hat/cloth/bandana/adult/"
+   }
+  ],
+  "variants": [
+   "bandana_red"
+  ]
+ },
+ "weapon_sword_dagger": {
+  "layers": [
+   {
+    "z": 140,
+    "male": "weapon/sword/dagger/",
+    "female": "weapon/sword/dagger/"
+   },
+   {
+    "z": 9,
+    "male": "weapon/sword/dagger/behind/",
+    "female": "weapon/sword/dagger/behind/"
+   }
+  ],
+  "variants": [
+   "dagger"
+  ]
+ },
+ "hair_bob": {
+  "layers": [
+   {
+    "z": 120,
+    "male": "hair/bob/adult/",
+    "female": "hair/bob/adult/"
+   }
+  ],
+  "variants": [
+   "blonde",
+   "dark brown",
+   "black",
+   "pink",
+   "violet",
+   "blue",
+   "platinum",
+   "ginger",
+   "rose",
+   "green"
+  ]
+ },
+ "hair_long": {
+  "layers": [
+   {
+    "z": 120,
+    "male": "hair/long/male/",
+    "female": "hair/long/female/"
+   }
+  ],
+  "variants": [
+   "blonde",
+   "dark brown",
+   "black",
+   "pink",
+   "violet",
+   "blue",
+   "platinum",
+   "ginger",
+   "rose",
+   "green"
+  ]
+ },
+ "hair_pixie": {
+  "layers": [
+   {
+    "z": 120,
+    "male": "hair/pixie/male/",
+    "female": "hair/pixie/female/"
+   }
+  ],
+  "variants": [
+   "blonde",
+   "dark brown",
+   "black",
+   "pink",
+   "violet",
+   "blue",
+   "platinum",
+   "ginger",
+   "rose",
+   "green"
+  ]
+ },
+ "hair_ponytail": {
+  "layers": [
+   {
+    "z": 120,
+    "male": "hair/ponytail/male/",
+    "female": "hair/ponytail/female/"
+   }
+  ],
+  "variants": [
+   "blonde",
+   "dark brown",
+   "black",
+   "pink",
+   "violet",
+   "blue",
+   "platinum",
+   "ginger",
+   "rose",
+   "green"
+  ]
+ },
+ "hair_pigtails": {
+  "layers": [
+   {
+    "z": 120,
+    "male": "hair/pigtails/male/",
+    "female": "hair/pigtails/female/"
+   }
+  ],
+  "variants": [
+   "blonde",
+   "dark brown",
+   "black",
+   "pink",
+   "violet",
+   "blue",
+   "platinum",
+   "ginger",
+   "rose",
+   "green"
+  ]
+ },
+ "hair_spiked": {
+  "layers": [
+   {
+    "z": 120,
+    "male": "hair/spiked/male/",
+    "female": "hair/spiked/female/"
+   }
+  ],
+  "variants": [
+   "blonde",
+   "dark brown",
+   "black",
+   "pink",
+   "violet",
+   "blue",
+   "platinum",
+   "ginger",
+   "rose",
+   "green"
+  ]
+ },
+ "hair_messy1": {
+  "layers": [
+   {
+    "z": 120,
+    "male": "hair/messy1/male/",
+    "female": "hair/messy1/female/"
+   }
+  ],
+  "variants": [
+   "blonde",
+   "dark brown",
+   "black",
+   "pink",
+   "violet",
+   "blue",
+   "platinum",
+   "ginger",
+   "rose",
+   "green"
+  ]
+ },
+ "hair_princess": {
+  "layers": [
+   {
+    "z": 120,
+    "male": "hair/princess/male/",
+    "female": "hair/princess/female/"
+   }
+  ],
+  "variants": [
+   "blonde",
+   "dark brown",
+   "black",
+   "pink",
+   "violet",
+   "blue",
+   "platinum",
+   "ginger",
+   "rose",
+   "green"
+  ]
+ },
+ "hair_curly_short": {
+  "layers": [
+   {
+    "z": 120,
+    "male": "hair/curly_short/adult/",
+    "female": "hair/curly_short/adult/"
+   }
+  ],
+  "variants": [
+   "blonde",
+   "dark brown",
+   "black",
+   "pink",
+   "violet",
+   "blue",
+   "platinum",
+   "ginger",
+   "rose",
+   "green"
+  ]
+ }
+}

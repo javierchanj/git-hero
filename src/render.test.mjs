@@ -1,20 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ALL_SPRITES, drawHero } from './hero.mjs';
-import { Canvas } from './pixel.mjs';
+import { decodePng, encodePng } from './png.mjs';
 import { derive, render, lookOf, WARDROBE } from './render.mjs';
+import { layersOf, frame } from './lpc.mjs';
+import { everything } from './catalog.mjs';
+import { manifest } from './lpc.mjs';
 
-test('every sprite grid is rectangular', () => {
-  for (const [name, g] of Object.entries(ALL_SPRITES)) assert.equal(new Set(g.map((r) => r.length)).size, 1, name);
+test('png round-trips', () => {
+  const data = new Uint8Array(3 * 2 * 4).map((_, i) => (i * 37) % 256);
+  const back = decodePng(encodePng({ width: 3, height: 2, data }));
+  assert.deepEqual([back.width, back.height, [...back.data]], [3, 2, [...data]]);
 });
 
-test('svg export reproduces every pixel', () => {
-  const cv = new Canvas(8, 6);
-  cv.rect(0, 0, 5, 3, '#ff0000').rect(2, 2, 6, 4, '#00ff00').put(7, 0, '#0000ff');
-  const back = new Canvas(8, 6);
-  for (const [, fill, d] of cv.svg().matchAll(/fill="([^"]+)" d="([^"]+)"/g))
-    for (const [, x, y, w, h] of d.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g)) back.rect(+x, +y, +w, +h, fill);
-  assert.deepEqual(back.px, cv.px);
+test('every piece of art the catalog can ask for was fetched', () => {
+  for (const [def, variants] of everything()) for (const v of variants) assert.ok(manifest[def]?.variants.includes(v), `${def} ${v}`);
 });
 
 const day = (i, count) => ({ date: new Date(Date.UTC(2026, 0, 1) + i * 864e5).toISOString().slice(0, 10), count });
@@ -33,15 +32,16 @@ test('streaks, gaps, class and stats come from history', () => {
 });
 
 test('look: seeded by default, choices override, bad choices are rejected', () => {
-  assert.deepEqual(lookOf('Someone').names, lookOf('someone').names);
-  assert.equal(lookOf('someone', { hair: 'bob' }).names.hair, 'bob');
+  assert.deepEqual(lookOf('Someone'), lookOf('someone'));
+  assert.equal(lookOf('someone', { hair: 'bob' }).hair, 'bob');
   assert.throws(() => lookOf('someone', { hair: 'mohawk' }), /pick one of/);
-  for (const [k, opts] of Object.entries(WARDROBE)) for (const o of opts) lookOf('x', { [k]: o });
 });
 
-test('every class, tier and unlock draws', () => {
-  for (const cls of ['Warrior', 'Mage', 'Archer', 'Thief']) for (let tier = 0; tier < 4; tier++) for (const f of [0, 1, 2])
-    assert.ok(drawHero({ ...lookOf(cls + tier), cls, tier, cape: true, crown: true, plaster: true }, f).canvas.px.some(Boolean));
+test('every class, tier, body and unlock composes a visible hero', () => {
+  for (const cls of ['Warrior', 'Mage', 'Archer', 'Thief']) for (let tier = 0; tier < 4; tier++) for (const body of WARDROBE.body) {
+    const px = frame(layersOf({ ...lookOf(cls + tier + body), body, cls, tier, cape: true, crown: true }), 'walk', 0);
+    assert.ok(px.some((v, i) => i % 4 === 3 && v), `${cls} ${tier} ${body}`);
+  }
 });
 
 test('render is deterministic, escapes the name and stays small', () => {
@@ -50,6 +50,6 @@ test('render is deterministic, escapes the name and stays small', () => {
   const a = render(s, now);
   assert.equal(a, render(s, now));
   assert.ok(!a.includes('x<y') && a.includes('x&#60;y'));
-  assert.ok(a.length < 150_000, `svg is ${a.length} bytes`);
-  for (const m of [0, 3, 6, 9]) render(s, new Date(Date.UTC(2026, m, 1))); // every season
+  assert.ok(a.length < 120_000, `svg is ${a.length} bytes`);
+  for (const m of [0, 3, 6, 9]) render(s, new Date(Date.UTC(2026, m, 1)), { pet: 'bee' }); // every season
 });

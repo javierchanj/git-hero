@@ -1,7 +1,10 @@
-import { Canvas, text, textWidth } from './pixel.mjs';
-import { drawHero, HAIR_STYLES, PALETTES, HAIR_ACCESSORIES, FACE_ACCESSORIES, SHOES } from './hero.mjs';
-import { rng, seasonOf, seasonPalette, drawBackdrop, drawCloud, drawIsland, drawProps, drawPet, PET_KINDS } from './scene.mjs';
+import { text, textWidth, Canvas } from './pixel.mjs';
+import { ANIMS, MOVES, BODIES, SKINS, HAIR_STYLES, HAIR_COLORS, EYES, GLASSES } from './catalog.mjs';
+import { layersOf, frame, FRAME } from './lpc.mjs';
+import { drawMap, seasonOf, PETS, petFrames } from './map.mjs';
 import { drawPanel } from './panel.mjs';
+import { image, blit, crop, bbox, paste, fromCanvas } from './raster.mjs';
+import { encodePng } from './png.mjs';
 
 const DAY = 864e5;
 
@@ -57,125 +60,124 @@ export function derive(stats, now = new Date()) {
 export const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const pick = (arr, seed, salt) => arr[hash(seed + ':' + salt) % arr.length];
 
-export const PET_COLORS = { snow: '#fff4f8', peach: '#ffc8dc', mint: '#c9f2df', butter: '#fff0b3', lilac: '#d9ccff' };
-
-// What can be chosen (character creation). Every option is also picked from the username when not given.
-export const WARDROBE = {
-  hair: HAIR_STYLES, hairColor: Object.keys(PALETTES.hair), skin: Object.keys(PALETTES.skin), eyes: Object.keys(PALETTES.eyes),
-  hairAcc: HAIR_ACCESSORIES, faceAcc: FACE_ACCESSORIES, shoes: Object.keys(SHOES), petColor: Object.keys(PET_COLORS), petKind: PET_KINDS,
-};
-
-// choices: { hair: 'long', hairColor: 'pink', ... } (names from WARDROBE); anything unset comes from the seed
+// character creation: every option can be chosen; anything left out is picked from the username
+export const WARDROBE = { body: BODIES, skin: SKINS, hair: HAIR_STYLES, hairColor: HAIR_COLORS, eyes: EYES, glasses: GLASSES, pet: PETS };
 export function lookOf(login, choices = {}) {
-  const seed = login.toLowerCase();
-  const name = {};
+  const seed = login.toLowerCase(), look = {};
   for (const [k, options] of Object.entries(WARDROBE)) {
     const want = choices[k];
     if (want && !options.includes(want)) throw new Error(`unknown ${k} "${want}"; pick one of: ${options.join(', ')}`);
-    name[k] = want || pick(options, seed, k);
+    look[k] = want || (k === 'glasses' ? (hash(seed + ':glasses') % 5 === 0 ? 'round' : 'none') : pick(options, seed, k));
   }
-  return {
-    ...name,
-    hairColor: PALETTES.hair[name.hairColor], skin: PALETTES.skin[name.skin], eyes: PALETTES.eyes[name.eyes],
-    shoes: SHOES[name.shoes], petColor: PET_COLORS[name.petColor], names: name,
-  };
+  return look;
 }
 
-// frame sequences, one step = STEP seconds
-const STEP = 0.45;
-const HERO_SEQ = [0, 1, 0, 1, 0, 1, 2, 1];
-const PET_SEQ = [0, 1, 0, 0, 1, 0, 2, 0];
-function frames(name, seq, svgs, x, y) {
+const uri = (img) => 'data:image/png;base64,' + encodePng(img).toString('base64');
+const img = (im, x, y, extra = '') => `<image x="${x}" y="${y}" width="${im.width}" height="${im.height}" style="image-rendering:pixelated" ${extra}href="${uri(im)}"/>`;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const asImage = (px) => ({ width: FRAME, height: FRAME, data: px });
+
+// frame sequence -> one <image> per distinct frame, shown in turn by step-end opacity keyframes
+function animate(name, frames, seq, step, x, y) {
   let css = '', out = '';
-  svgs.forEach((s, f) => {
-    if (!seq.includes(f)) return;
-    css += `@keyframes ${name}${f}{${seq.map((v, i) => `${(i * 100) / seq.length}%{opacity:${v === f ? 1 : 0}}`).join('')}}\n`;
-    css += `.${name}${f}{animation:${name}${f} ${seq.length * STEP}s step-end infinite}\n`;
-    out += `<g class="${name}${f}" transform="translate(${x} ${y})">${s}</g>`;
+  frames.forEach((im, f) => {
+    const steps = seq.map((v) => (v === f ? 1 : 0));
+    if (!steps.includes(1)) return;
+    const kf = steps.map((v, i) => (i && v === steps[i - 1] ? '' : `${((i * 100) / seq.length).toFixed(3)}%{opacity:${v}}`)).join('');
+    css += `@keyframes ${name}${f}{${kf}}.${name}${f}{animation:${name}${f} ${(seq.length * step).toFixed(2)}s step-end infinite}\n`;
+    out += img(im, x, y, `class="${name}${f}" `);
   });
   return { css, out };
 }
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export const W = 200, H = 124;
+export const W = 256, H = 144, SCALE = 3;
 
 export function render(stats, now = new Date(), choices = {}) {
   const d = derive(stats, now);
   const look = lookOf(d.login, choices);
-  const rand = rng(hash(d.login.toLowerCase()));
+  const rand = mulberry(hash(d.login.toLowerCase()));
   const season = seasonOf(now);
-  const S = seasonPalette(season);
-  // the world is drawn at 2x behind a 1x UI, so the hero is the star of the card
-  const WW = W / 2, WH = H / 2, cx = 28, top = 50;
+  const cape = d.longest >= 30, pet = d.longest >= 100, crown = d.longest >= 365;
 
-  // static world
-  const bg = drawBackdrop(WW, WH, season, rand);
-  const island = drawIsland(WW, WH, cx, top, 23, season, rand, 12);
-  drawProps(island, cx, top, season, rand);
+  // world + name tag
+  const bg = drawMap(W, H, season, rand);
+  const cx = 80, feet = 118;
+  const tag = new Canvas(W, H), name = d.login.slice(0, 20), tw = textWidth(name) + 6, tx = cx - Math.round(tw / 2), ty = feet + 5;
+  tag.rect(tx + 1, ty, tw - 2, 9, '#2b1d2a').rect(tx, ty + 1, tw, 7, '#2b1d2a');
+  text(tag, name, tx + 3, ty + 2, '#ffffff');
+  paste(bg, fromCanvas(tag), 0, 0);
 
-  // clouds drift behind the island
-  const clouds = [[4, 60, 0, 1], [14, 85, 30, 2], [1, 110, 70, 2]].map(([y, dur, delay, scale]) =>
-    `<g style="animation:drift ${dur}s linear -${delay}s infinite"><g transform="translate(0 ${y})">${drawCloud(scale).svg()}</g></g>`).join('');
+  // hero: idle pose, then the class move
+  const layers = layersOf({ ...look, cls: d.cls, tier: d.tier, cape, crown });
+  const move = MOVES[d.cls];
+  const raw = [frame(layers, ...move.idle), ...Array.from({ length: ANIMS[move.action].frames }, (_, i) => frame(layers, move.action, i))].map(asImage);
+  const box = bbox(...raw);
+  const heroFrames = raw.map((f) => crop(f, box.x, box.y, box.w, box.h));
+  const IDLE = 26, seq = [...Array(IDLE).fill(0), ...heroFrames.slice(1).map((_, i) => i + 1), 0, 0];
+  // the 64px character stands in the middle of the 192px frame with its feet at y=124
+  const hero = animate('h', heroFrames, seq, 0.1, cx - 96 + box.x, feet - 124 + box.y);
 
-  // weather
-  const particles = [];
-  for (let i = 0; i < 18; i++) {
-    const x = Math.floor(rand() * (WW + 20)), dur = 7 + rand() * 6, delay = rand() * 13;
-    const [c1, c2] = S.particle;
-    if (season === 'summer') { // fireflies twinkle instead of falling
-      const y = 20 + Math.floor(rand() * 30);
-      particles.push(`<rect class="tw" style="animation-delay:-${delay.toFixed(2)}s" x="${x % 58}" y="${y}" width="1" height="1" fill="${c1}"/>`);
-      continue;
-    }
-    const shape = season === 'winter'
-      ? (i % 3 ? `<rect x="${x}" y="0" width="1" height="1" fill="${c1}"/>` : `<rect x="${x - 1}" y="1" width="3" height="1" fill="${c1}"/><rect x="${x}" y="0" width="1" height="3" fill="${c1}"/>`)
-      : `<rect x="${x}" y="0" width="2" height="1" fill="${c1}"/><rect x="${x + 1}" y="1" width="1" height="1" fill="${c2}"/>`;
-    particles.push(`<g style="animation:fall ${dur.toFixed(1)}s linear -${delay.toFixed(1)}s infinite">${shape}</g>`);
+  // pet
+  let petSvg = { css: '', out: '' }, petIcon;
+  const pf = petFrames(look.pet).map((p) => crop(p.sheet, p.x, p.y, 32, 32));
+  petIcon = pf[0];
+  if (pet) petSvg = animate('p', pf, [0, 0, 1, 2, 1, 0], 0.18, cx + 22, feet - 30);
+
+  // icons for the equipment slots, cut from the hero's own layers
+  const only = (pred) => asImage(frame(layers.filter(pred), ...move.idle));
+  const lookAll = layersOf({ ...look, cls: d.cls, tier: d.tier, cape: true, crown: true });
+  const icons = {
+    weapon: only((l) => l.def.startsWith('weapon_')),
+    cape: asImage(frame(lookAll.filter((l) => l.def === 'cape_solid'), 'walk', 0)),
+    pet: petIcon,
+    crown: asImage(frame(lookAll.filter((l) => l.def === 'hat_formal_crown'), 'walk', 0)),
+  };
+  // the weapon is easiest to read in whichever frame shows the most of it
+  const weaponLayers = layers.filter((l) => l.def.startsWith('weapon_'));
+  for (let i = 0; i < ANIMS[move.action].frames; i++) {
+    const f = asImage(frame(weaponLayers, move.action, i)), b = bbox(f), cur = bbox(icons.weapon);
+    if (b.w * b.h > cur.w * cur.h * 1.3) icons.weapon = f;
   }
+  const panel = drawPanel(W, H, 166, 4, 86, 136, d, icons);
 
-  // hero + pet
-  const opts = { ...look, cls: d.cls, tier: d.tier, cape: d.longest >= 30, crown: d.longest >= 365, plaster: d.gaps > 0 };
-  const heroFrames = [0, 1, 2].map((f) => drawHero(opts, f));
-  const { feet } = heroFrames[0];
-  const hero = frames('h', HERO_SEQ, heroFrames.map((h) => h.canvas.svg()), cx - 4 - feet.x, top - feet.y);
-  const pet = d.longest >= 100
-    ? frames('p', PET_SEQ, [0, 1, 2].map((f) => drawPet(look.petColor, look.petKind, f).svg()), cx + 9, top - 14)
-    : { css: '', out: '' };
-
-  // sparkles around a hero with a 7+ day best streak
+  // weather and sparkles
+  const parts = [];
+  const pcol = { winter: ['#ffffff', '#e8f1ff'], spring: ['#ffc2dc', '#ff9ec7'], autumn: ['#f29a4a', '#d8642f'], summer: ['#fff59a', '#fff59a'] }[season];
+  for (let i = 0; i < 22; i++) {
+    const x = Math.floor(rand() * 190), y = Math.floor(rand() * 140), dur = (6 + rand() * 6).toFixed(1), delay = (rand() * 12).toFixed(1);
+    if (season === 'summer') { parts.push(`<rect class="tw" style="animation-delay:-${delay}s" x="${x % 160}" y="${y}" width="1" height="1" fill="${pcol[0]}"/>`); continue; }
+    const s = season === 'winter' && i % 3 ? 1 : 2;
+    parts.push(`<g style="animation:fall ${dur}s linear -${delay}s infinite"><rect x="${x}" y="-4" width="${s}" height="${season === 'winter' ? s : 1}" fill="${pcol[0]}"/>${s > 1 ? `<rect x="${x + 1}" y="-3" width="1" height="1" fill="${pcol[1]}"/>` : ''}</g>`);
+  }
   const sparkles = d.longest >= 7
-    ? [[cx - 24, top - 34], [cx + 14, top - 42], [cx - 20, top - 16], [cx + 20, top - 26]].map(([x, y], i) =>
+    ? [[cx - 24, feet - 52], [cx + 18, feet - 60], [cx - 20, feet - 24], [cx + 24, feet - 36]].map(([x, y], i) =>
         `<g class="tw" style="animation-delay:-${(i * 0.4).toFixed(1)}s"><rect x="${x}" y="${y + 1}" width="3" height="1" fill="#fff7c2"/><rect x="${x + 1}" y="${y}" width="1" height="3" fill="#fff7c2"/></g>`).join('')
     : '';
 
-  // name tag under the feet
-  const tag = new Canvas(W, H);
-  const tw = textWidth(d.login.slice(0, 20)) + 6, tx = cx * 2 - 2 - Math.round(tw / 2), ty = top * 2 + 3;
-  tag.rect(tx + 1, ty, tw - 2, 9, '#3b2433').rect(tx, ty + 1, tw, 7, '#3b2433');
-  text(tag, d.login.slice(0, 20), tx + 3, ty + 2, '#ffffff');
-
-  const panel = drawPanel(W, H, 118, 4, 78, 116, d, look);
   const title = `${d.login}: Lv.${d.level} ${TIER_NAMES[d.tier]} ${d.cls}, ${d.longest}-day best streak`;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 4}" height="${H * 4}" shape-rendering="crispEdges" role="img" aria-label="${esc(title)}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * SCALE}" height="${H * SCALE}" role="img" aria-label="${esc(title)}">
 <title>${esc(title)}</title>
+<desc>Made with git-hero (github.com/javierchanj/git-hero). Character and tile art from the Liberated Pixel Cup (LPC) by its contributors, CC-BY-SA 3.0 / GPL 3.0; full credits in the git-hero repository, assets/lpc/CREDITS.md and assets/lpc-base/CREDITS.TXT.</desc>
 <style>
-@keyframes drift{from{transform:translateX(${WW + 10}px)}to{transform:translateX(-40px)}}
-@keyframes fall{from{transform:translate(0,-4px)}to{transform:translate(-14px,${WH + 4}px)}}
+@keyframes fall{from{transform:translate(0,0)}to{transform:translate(-18px,${H + 8}px)}}
 @keyframes tw{0%{opacity:1}50%{opacity:0}}
 .tw{animation:tw 1.6s step-end infinite}
-${hero.css}${pet.css}</style>
-<g transform="scale(2)">
-<g>${bg.svg()}</g>
-${clouds}
-<g>${island.svg()}</g>
+${hero.css}${petSvg.css}</style>
+${img(bg, 0, 0)}
 ${sparkles}
 ${hero.out}
-${pet.out}
-${particles.join('')}
-</g>
-<g>${tag.svg()}</g>
-<g>${panel.svg()}</g>
+${petSvg.out}
+${parts.join('')}
+${img(panel, 0, 0)}
 </svg>
 `;
+}
+
+function mulberry(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }

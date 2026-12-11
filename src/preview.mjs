@@ -14,43 +14,43 @@ function fake(login, years, p, lang, now, { gap = 0, perDay = 3, prs = 0.1, revi
   const total = days.reduce((s, d) => s + d.count, 0);
   return {
     login, createdAt: new Date(now - years * 365 * 864e5).toISOString(), days, languages: { [lang]: 1 },
-    totals: { commits: Math.round(total * 0.8), prs: Math.round(total * prs), reviews: Math.round(total * reviews) }, stars,
+    totals: { prs: Math.round(total * prs), reviews: Math.round(total * reviews) }, stars,
   };
 }
 
 const at = (m) => new Date(Date.UTC(2026, m, 15));
 export const SAMPLES = {
-  'sprout-mage': [fake('sprout-dev', 1, 0.2, 'Python', at(3), { perDay: 1 }), at(3)],
-  'iron-archer': [fake('pixel-ranger', 3, 0.85, 'TypeScript', at(6), { gap: 70, stars: 42 }), at(6)],
-  'golden-thief': [fake('kernel-kat', 6, 0.97, 'Rust', at(9), { perDay: 4, stars: 310 }), at(9)],
-  'epic-warrior': [fake('oldknight', 12, 1, 'Java', at(11), { perDay: 6, stars: 12800, reviews: 0.3 }), at(11)],
+  'sprout-mage': [fake('sprout-dev', 1, 0.2, 'Python', at(3), { perDay: 1 }), at(3), { body: 'female', hair: 'pigtails', hairColor: 'pink' }],
+  'iron-archer': [fake('pixel-ranger', 3, 0.85, 'TypeScript', at(6), { gap: 70, stars: 42 }), at(6), { body: 'male', hair: 'messy1', hairColor: 'blonde' }],
+  'golden-thief': [fake('kernel-kat', 6, 0.97, 'Rust', at(9), { perDay: 4, stars: 310 }), at(9), { body: 'female', hair: 'ponytail', hairColor: 'black', pet: 'bat' }],
+  'epic-warrior': [fake('oldknight', 12, 1, 'Java', at(11), { perDay: 6, stars: 12800, reviews: 0.3 }), at(11), { body: 'male', hair: 'spiked', hairColor: 'platinum', pet: 'slime' }],
 };
 
 mkdirSync('examples', { recursive: true });
-let html = '<body style="margin:0;background:#222;display:grid;grid-template-columns:repeat(2,800px);gap:8px">';
-for (const [name, [stats, now]] of Object.entries(SAMPLES)) {
-  writeFileSync(`examples/${name}.svg`, render(stats, now));
+let html = '<body style="margin:0;background:#222;display:grid;grid-template-columns:repeat(2,768px);gap:8px">';
+for (const [name, [stats, now, choices]] of Object.entries(SAMPLES)) {
+  writeFileSync(`examples/${name}.svg`, render(stats, now, choices));
   html += `<img src="${name}.svg">`;
 }
 writeFileSync('examples/index.html', html);
 
-// wardrobe sheet: every hairstyle, class and accessory at least once
-import { drawHero } from './hero.mjs';
-import { lookOf } from './render.mjs';
-const outfits = [
-  ['Warrior', { hair: 'fluffy', hairColor: 'brown', skin: 'fair', eyes: 'brown', hairAcc: 'ahoge', faceAcc: 'none', shoes: 'brown' }, 1, {}],
-  ['Mage', { hair: 'long', hairColor: 'lavender', skin: 'porcelain', eyes: 'purple', hairAcc: 'star', faceAcc: 'hearts', shoes: 'pink' }, 2, { cape: true }],
-  ['Archer', { hair: 'twintails', hairColor: 'pink', skin: 'fair', eyes: 'green', hairAcc: 'ribbon', faceAcc: 'none', shoes: 'white' }, 1, {}],
-  ['Thief', { hair: 'spiky', hairColor: 'black', skin: 'tan', eyes: 'amber', hairAcc: 'none', faceAcc: 'star', shoes: 'black' }, 2, { plaster: true }],
-  ['Warrior', { hair: 'bob', hairColor: 'blonde', skin: 'brown', eyes: 'blue', hairAcc: 'flower', faceAcc: 'glasses', shoes: 'red' }, 3, { cape: true, crown: true }],
-  ['Mage', { hair: 'twintails', hairColor: 'mint', skin: 'tan', eyes: 'green', hairAcc: 'ribbon', faceAcc: 'none', shoes: 'blue' }, 0, {}],
-  ['Archer', { hair: 'spiky', hairColor: 'ginger', skin: 'brown', eyes: 'brown', hairAcc: 'none', faceAcc: 'glasses', shoes: 'brown' }, 3, { cape: true }],
-  ['Thief', { hair: 'long', hairColor: 'silver', skin: 'porcelain', eyes: 'blue', hairAcc: 'flower', faceAcc: 'hearts', shoes: 'white' }, 1, { crown: true }],
+// wardrobe sheet: a spread of bodies, hairstyles, classes and gear
+import { layersOf, frame, FRAME } from './lpc.mjs';
+import { image, crop, paste } from './raster.mjs';
+import { encodePng } from './png.mjs';
+const dressed = [
+  ['Warrior', 0, { body: 'male', skin: 'amber', hair: 'messy1', hairColor: 'dark brown', eyes: 'brown' }, {}],
+  ['Mage', 1, { body: 'female', skin: 'light', hair: 'long', hairColor: 'violet', eyes: 'purple' }, {}],
+  ['Archer', 2, { body: 'female', skin: 'olive', hair: 'pigtails', hairColor: 'pink', eyes: 'green' }, { cape: true }],
+  ['Thief', 1, { body: 'male', skin: 'bronze', hair: 'spiked', hairColor: 'black', eyes: 'gray', glasses: 'round' }, {}],
+  ['Warrior', 3, { body: 'female', skin: 'light', hair: 'ponytail', hairColor: 'ginger', eyes: 'blue' }, { cape: true, crown: true }],
+  ['Mage', 3, { body: 'male', skin: 'brown', hair: 'curly_short', hairColor: 'platinum', eyes: 'blue' }, { cape: true }],
+  ['Archer', 0, { body: 'male', skin: 'light', hair: 'bob', hairColor: 'blonde', eyes: 'green' }, {}],
+  ['Thief', 3, { body: 'female', skin: 'black', hair: 'princess', hairColor: 'rose', eyes: 'brown' }, { cape: true, crown: true }],
 ];
-let cells = '';
-outfits.forEach(([cls, choices, tier, extra], i) => {
-  const look = lookOf('wardrobe', choices);
-  const { canvas } = drawHero({ ...look, cls, tier, ...extra }, 0);
-  cells += `<g transform="translate(${(i % 4) * 46} ${Math.floor(i / 4) * 52})">${canvas.svg()}</g>`;
+const sheet = image(8 * 56, 64);
+dressed.forEach(([cls, tier, look, extra], i) => {
+  const px = frame(layersOf({ glasses: 'none', ...look, cls, tier, ...extra }), cls === 'Archer' ? 'shoot' : 'walk', 0);
+  paste(sheet, crop({ width: FRAME, height: FRAME, data: px }, 68, 64, 56, 64), i * 56, 0);
 });
-writeFileSync('examples/wardrobe.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 104" width="736" height="416" shape-rendering="crispEdges">${cells}</svg>\n`);
+writeFileSync('examples/wardrobe.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sheet.width} ${sheet.height}" width="${sheet.width * 2}" height="${sheet.height * 2}"><image width="${sheet.width}" height="${sheet.height}" style="image-rendering:pixelated" href="data:image/png;base64,${encodePng(sheet).toString('base64')}"/></svg>\n`);
