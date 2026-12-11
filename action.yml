@@ -1,0 +1,30 @@
+name: 'git-hero'
+description: 'Grow a cute pixel-art RPG hero from your GitHub history and commit it for your profile README'
+author: 'Javier Chan'
+branding:
+  icon: 'shield'
+  color: 'purple'
+inputs:
+  github-token:
+    description: 'Token for the GitHub GraphQL API and for pushing the image. Use a PAT to count private contributions.'
+    default: ${{ github.token }}
+  user:
+    description: 'GitHub login to draw (defaults to the repository owner)'
+    default: ''
+  output-dir:
+    description: 'Directory to write hero.svg into'
+    default: 'output'
+  commit:
+    description: 'Commit and push the image ("true"/"false")'
+    default: 'true'
+  commit-message:
+    description: 'Commit message for the daily re-run'
+    default: 'chore: level up the hero ⚔️'
+outputs:
+  level:
+    description: 'The hero level'
+  class:
+    description: 'The hero class (Warrior, Mage, Archer, Thief)'
+runs:
+  using: 'node20'
+  main: 'src/action.mjs'

@@ -1,0 +1,6 @@
+{
+  "name": "git-hero",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test", "preview": "node src/preview.mjs" }
+}
